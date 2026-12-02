@@ -29,7 +29,7 @@ function viewsWithChildren() {
 }
 
 const SLOT_SETTINGS: SessionSettings = { mode: "auto", slotMode: "number", scope: "all" };
-const PURE_ORDER: SessionSettings = { ...SLOT_SETTINGS, prioritizeWaiting: false };
+const PURE_ORDER: SessionSettings = { ...SLOT_SETTINGS, groupByPriority: false };
 
 function waitingViews() {
 	return buildSessionViews({
@@ -125,9 +125,10 @@ test("activity order moves the most recently updated session up; pinned order do
 test("Show subagent sessions restores the old list, including orphan children", () => {
 	const views = viewsWithChildren();
 
+	// The running child and its now-running parent lead; idle orphan and old follow in creation order.
 	assert.deepEqual(
 		candidates(views, { ...SLOT_SETTINGS, showSubagents: true }).map((view) => view.id),
-		["ses_child", "ses_orphan", "ses_parent", "ses_old"],
+		["ses_child", "ses_parent", "ses_orphan", "ses_old"],
 	);
 });
 
@@ -187,7 +188,7 @@ test("answering a waiting session returns it to its normal slot", () => {
 	);
 });
 
-test("Needs input first off restores the pure order", () => {
+test("Priority groups off restores the pure order", () => {
 	const views = waitingViews();
 
 	assert.deepEqual(
@@ -195,7 +196,7 @@ test("Needs input first off restores the pure order", () => {
 		["ses_new", "ses_middle", "ses_old"],
 	);
 	assert.deepEqual(
-		candidates(views, { ...SLOT_SETTINGS, prioritizeWaiting: true }).map((view) => view.id),
+		candidates(views, { ...SLOT_SETTINGS, groupByPriority: true }).map((view) => view.id),
 		candidates(views, SLOT_SETTINGS).map((view) => view.id),
 	);
 });
@@ -241,7 +242,7 @@ test("activity order prioritises waiting sessions while both groups keep activit
 		["ses_b", "ses_c", "ses_d", "ses_a"],
 	);
 	assert.deepEqual(
-		candidates(views, { ...SLOT_SETTINGS, order: "activity", prioritizeWaiting: false }).map((view) => view.id),
+		candidates(views, { ...SLOT_SETTINGS, order: "activity", groupByPriority: false }).map((view) => view.id),
 		["ses_d", "ses_b", "ses_c", "ses_a"],
 	);
 });
@@ -276,12 +277,12 @@ test("showing subagent sessions gives a waiting child its own prioritised slot",
 	);
 });
 
-test("a pinned session is unaffected by Needs input first", () => {
+test("a pinned session is unaffected by priority groups", () => {
 	const views = waitingViews();
 	const pinned: SessionSettings = { mode: "pinned", sessionID: "ses_new" };
 
 	assert.equal(resolveTarget(views, pinned)?.id, "ses_new");
-	assert.equal(resolveTarget(views, { ...pinned, prioritizeWaiting: false })?.id, "ses_new");
+	assert.equal(resolveTarget(views, { ...pinned, groupByPriority: false })?.id, "ses_new");
 });
 
 test("a pinned subagent is hidden with a clear reason unless the setting is on", () => {
@@ -362,7 +363,7 @@ test("slot order defaults to last user message after hidden children are filtere
 	);
 });
 
-test("Needs input first wins over last user message order on top of last-user-message", () => {
+test("priority groups win over last user message order and keep it inside each tier", () => {
 	const views = buildSessionViews({
 		sessions: [
 			session({ id: "ses_newest", time: { created: NOW - 10, updated: NOW - 10 } }),
@@ -382,7 +383,7 @@ test("Needs input first wins over last user message order on top of last-user-me
 		["ses_oldest", "ses_newest", "ses_middle"],
 	);
 	assert.deepEqual(
-		candidates(views, { ...SLOT_SETTINGS, order: "last-user-message", prioritizeWaiting: false }).map((view) => view.id),
+		candidates(views, { ...SLOT_SETTINGS, order: "last-user-message", groupByPriority: false }).map((view) => view.id),
 		["ses_newest", "ses_middle", "ses_oldest"],
 	);
 });

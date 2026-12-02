@@ -10,8 +10,8 @@ function showSubagents(settings: SessionSettings): boolean {
 	return settings.showSubagents ?? DEFAULTS.showSubagents;
 }
 
-function prioritizeWaiting(settings: SessionSettings): boolean {
-	return settings.prioritizeWaiting ?? DEFAULTS.prioritizeWaiting;
+function groupByPriority(settings: SessionSettings): boolean {
+	return settings.groupByPriority ?? DEFAULTS.groupByPriority;
 }
 
 /**
@@ -20,17 +20,17 @@ function prioritizeWaiting(settings: SessionSettings): boolean {
  * counts instead. The order is applied after filtering, so hiding children never reorders the
  * sessions that remain and slot N is always the Nth visible session.
  *
- * "Needs input first" (on by default) is the last step: sessions with a waiting status, or a parent
- * whose hidden child is waiting, form the first tier. Inside each tier the chosen
- * last-user-message/stable/activity order and its id tiebreak are preserved, so only entering or
- * leaving the waiting tier moves a key.
+ * "Priority groups first" (on by default) is the last step: `WAITING`, `UNREAD`, and unread `FAILED`
+ * sessions form the first tier, `RUNNING` the second, and everything else the third. Inside each tier
+ * the chosen last-user-message/stable/activity order and its id tiebreak are preserved, so only a
+ * status change moves a key.
  */
 export function candidates(sessions: SessionView[], settings: SessionSettings): SessionView[] {
 	const visible = showSubagents(settings) ? sessions : sessions.filter((session) => session.parentID === undefined);
 	const scope = settings.scope ?? DEFAULTS.scope;
 	const scoped = scope === "all" ? visible : visible.filter(isLive);
 
-	return orderSessions(scoped, settings.order ?? DEFAULTS.order, prioritizeWaiting(settings));
+	return orderSessions(scoped, settings.order ?? DEFAULTS.order, groupByPriority(settings));
 }
 
 /** Resolves the session a key should currently represent, if any. A pinned session never depends on order. */

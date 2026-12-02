@@ -54,14 +54,14 @@ export type SessionSettings = {
 	/** How slot-mode sessions are ordered. Last user message by default; pinned keys ignore it. */
 	order?: SessionOrder;
 	/**
-	 * Whether sessions that need input are moved ahead of the chosen order. On by default.
+	 * Whether sessions are grouped by status priority ahead of the chosen order. On by default.
 	 *
-	 * A session counts as needing input when its own status is `waiting`, or when one of its
-	 * subagents is waiting (the parent key itself keeps its `RUNNING` indicator). Each group keeps
-	 * the selected stable/activity order, so only entering or leaving the waiting group moves a key.
-	 * Pinned keys ignore it.
+	 * `WAITING`, `UNREAD`, and unread `FAILED` come first, then `RUNNING`, then the remaining
+	 * statuses. Each tier keeps the selected last-user-message/stable/activity order, so only a status
+	 * change moves a key. A session whose subagent is waiting counts as needing input (the parent key
+	 * itself keeps its `RUNNING` indicator). Pinned keys ignore it.
 	 */
-	prioritizeWaiting?: boolean;
+	groupByPriority?: boolean;
 	/** What a key press does. */
 	pressAction?: SessionPressAction;
 };
@@ -73,7 +73,7 @@ export const DEFAULTS = {
 	scope: "all" as SessionScope,
 	showSubagents: false,
 	order: "last-user-message" as SessionOrder,
-	prioritizeWaiting: true,
+	groupByPriority: true,
 	pressAction: "open" as SessionPressAction,
 };
 

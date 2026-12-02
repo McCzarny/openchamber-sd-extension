@@ -72,18 +72,19 @@
 
 			<sdpi-item>
 				<sdpi-checkbox
-					id="prioritizeWaiting"
-					setting="prioritizeWaiting"
+					id="groupByPriority"
+					setting="groupByPriority"
 					default="true"
-					label="Needs input first"
+					label="Priority groups first"
 				></sdpi-checkbox>
 			</sdpi-item>
 
 			<sdpi-item>
 				<p class="note">
-					On by default: sessions waiting on a permission, form, or answer move to the front, and
-					return to their normal slot once answered. Each group keeps the chosen order. A parent
-					whose hidden subagent is waiting is moved up too; its key still shows RUNNING.
+					On by default: WAITING, UNREAD, and unread FAILED sessions come first, then RUNNING,
+					then the rest. Each group keeps the chosen order, so a key only moves when its
+					session changes status or the unseen failure is viewed. A parent whose hidden
+					subagent is waiting is moved up too; its key still shows RUNNING.
 				</p>
 			</sdpi-item>
 

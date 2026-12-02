@@ -109,7 +109,7 @@ test("stable and activity orders still ignore last user message times", () => {
 	);
 });
 
-test("Needs input first stays above last user message order and keeps it inside each tier", () => {
+test("priority groups stay above last user message order and keep it inside each tier", () => {
 	const views = buildSessionViews({
 		sessions: [
 			session({ id: "ses_newest", time: { created: 300, updated: 300 } }),

@@ -180,8 +180,8 @@ function openchamberMetadata(metadata: unknown): Record<string, unknown> | undef
  * updates (`time.updated`, status, pending input, unread, context, subagent counts) never change a
  * session's place. A key that asks for another order re-sorts with {@link orderSessions} after its
  * subagent and scope filters: `last-user-message` is the plugin default, and `activity` and
- * `stable` remain available. Every order can additionally put the waiting group first with that
- * function's `prioritizeWaiting` option.
+ * `stable` remain available. Every order can additionally group sessions by status priority with
+ * that function's `groupByPriority` option.
  */
 export function buildSessionViews({
 	sessions,
@@ -318,41 +318,53 @@ export function withLastUserMessageTimes(
  * `updated` is deliberately not a last-user-message fallback: OpenChamber bumps it on every activity
  * tick, including assistant output, so it would make the list jump during a turn.
  *
- * With `prioritizeWaiting`, the sorted list is split into a waiting group and the rest, and the
- * waiting group is returned first. The split happens after sorting, so each group keeps the chosen
- * order and its id tiebreak: only a session entering or leaving the waiting group changes its tier.
- * Waiting means the session's own status is `waiting`, or one of its subagents has pending input (see
- * {@link needsInput}); a parent activated by a waiting child still renders as `RUNNING`.
+ * With `groupByPriority`, the sorted list is split into three status tiers and the tiers are
+ * returned highest first: `WAITING` and `UNREAD`, then `RUNNING`, then everything else (see
+ * {@link statusPriority}). The split happens after sorting, so each tier keeps the chosen order and
+ * its id tiebreak: only a session changing status tier moves a key.
  */
 export function orderSessions(
 	sessions: readonly SessionView[],
 	order: SessionOrder = "stable",
-	prioritizeWaiting = false,
+	groupByPriority = false,
 ): SessionView[] {
 	const sorted = [...sessions].sort(comparatorFor(order));
 
-	if (!prioritizeWaiting) {
+	if (!groupByPriority) {
 		return sorted;
 	}
 
-	const waiting: SessionView[] = [];
-	const rest: SessionView[] = [];
+	const tiers: SessionView[][] = [[], [], []];
 
 	for (const session of sorted) {
-		if (needsInput(session)) {
-			waiting.push(session);
-		} else {
-			rest.push(session);
-		}
+		tiers[statusPriority(session) - 1]!.push(session);
 	}
 
-	return [...waiting, ...rest];
+	return [...tiers[0]!, ...tiers[1]!, ...tiers[2]!];
 }
 
 /**
- * Whether a session belongs in the waiting tier. A parent whose hidden child is blocked counts too:
- * the user does not watch subagents, so otherwise the prompt could stall invisibly. The parent's own
- * status precedence is untouched — it keeps `RUNNING` and the subtitle's agent count.
+ * The key order tier of a session. Sessions that need the user come first, then live work, then
+ * everything else. A parent whose hidden child is waiting counts as needing the user even though its
+ * key still renders `RUNNING`: the prompt would otherwise stall off the deck. An unread `FAILED`
+ * session also belongs in the first tier, since its failure has not been seen yet.
+ */
+export function statusPriority(session: SessionView): 1 | 2 | 3 {
+	if (needsInput(session) || session.status === "attention" || (session.status === "error" && session.unread)) {
+		return 1;
+	}
+
+	if (session.status === "running") {
+		return 2;
+	}
+
+	return 3;
+}
+
+/**
+ * Whether a session needs the user. A parent whose hidden child is blocked counts too: the user does
+ * not watch subagents, so otherwise the prompt could stall invisibly. The parent's own status
+ * precedence is untouched — it keeps `RUNNING` and the subtitle's agent count.
  */
 export function needsInput(session: SessionView): boolean {
 	return session.status === "waiting" || (session.subagents?.waiting ?? 0) > 0;

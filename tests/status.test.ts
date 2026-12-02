@@ -220,7 +220,7 @@ test("activity order restores most recently updated first with a deterministic t
 	);
 });
 
-test("priority order puts the waiting group first and keeps the chosen order inside each group", () => {
+test("priority groups put WAITING and UNREAD first, then RUNNING, keeping the chosen order inside each group", () => {
 	const views = buildSessionViews({
 		sessions: [
 			session({ id: "ses_b", time: { created: 100, updated: 30 } }),
@@ -243,6 +243,66 @@ test("priority order puts the waiting group first and keeps the chosen order ins
 	assert.deepEqual(
 		orderSessions(views, "activity", true).map((view) => view.id),
 		["ses_b", "ses_c", "ses_a"],
+	);
+});
+
+test("priority groups sort WAITING/UNREAD, then RUNNING, then the rest, keeping the chosen order", () => {
+	const views = buildSessionViews({
+		sessions: [
+			session({ id: "ses_idle", time: { created: 100, updated: 60 } }),
+			session({ id: "ses_running", time: { created: 100, updated: 50, busy: 70 } }),
+			session({ id: "ses_unread", time: { created: 100, updated: 40, idle: 45, viewed: 10 } }),
+			session({ id: "ses_waiting", time: { created: 100, updated: 30 } }),
+		],
+		status: { pending: { ses_waiting: { forms: [{ id: "f1" }] } } },
+	});
+
+	// Pure activity order is idle, running, unread, waiting.
+	assert.deepEqual(
+		orderSessions(views, "activity", false).map((view) => view.id),
+		["ses_idle", "ses_running", "ses_unread", "ses_waiting"],
+	);
+	// The tiers lead: unread and waiting (in activity order), then running, then idle.
+	assert.deepEqual(
+		orderSessions(views, "activity", true).map((view) => view.id),
+		["ses_unread", "ses_waiting", "ses_running", "ses_idle"],
+	);
+});
+
+test("an unread FAILED joins the WAITING/UNREAD tier, while a viewed FAILED stays in the last tier", () => {
+	const views = buildSessionViews({
+		sessions: [
+			session({
+				id: "ses_done",
+				outcome: "succeeded",
+				time: { created: 100, updated: 50, idle: 40, viewed: 40 },
+			}),
+			session({
+				id: "ses_failed_unread",
+				outcome: "failed",
+				time: { created: 100, updated: 40, idle: 45, viewed: 10 },
+			}),
+			session({
+				id: "ses_failed_viewed",
+				outcome: "failed",
+				time: { created: 100, updated: 30, idle: 35, viewed: 40 },
+			}),
+			session({ id: "ses_running", time: { created: 100, updated: 20, busy: 70 } }),
+		],
+	});
+
+	assert.deepEqual(
+		views.map((view) => [view.id, view.status, view.unread]),
+		[
+			["ses_done", "done", false],
+			["ses_failed_unread", "error", true],
+			["ses_failed_viewed", "error", false],
+			["ses_running", "running", false],
+		],
+	);
+	assert.deepEqual(
+		orderSessions(views, "activity", true).map((view) => view.id),
+		["ses_failed_unread", "ses_running", "ses_done", "ses_failed_viewed"],
 	);
 });
 

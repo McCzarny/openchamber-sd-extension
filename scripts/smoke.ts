@@ -50,7 +50,7 @@ console.log(
 			sessionCount: connection.sessions.length,
 			topLevelCount: connection.sessions.filter((session) => session.parentID === undefined).length,
 			subagentCount: connection.sessions.filter((session) => session.parentID !== undefined).length,
-			order: "last-user-message (default, Needs input first)",
+			order: "last-user-message (default, priority groups first)",
 			orderedIDs: ordered.slice(0, 10).map((session) => session.id),
 			ordered: ordered.slice(0, 10).map((session) => ({
 				id: session.id.slice(0, 12),

@@ -23,8 +23,8 @@ allowance is left.
   reset time.
 - **No setup for the common case** — keys claim sessions from their position on the deck; pin a key
   to a single session if you prefer.
-- **Order that makes sense** — sessions you wrote to most recently come first, and sessions waiting
-  for input are moved to the front.
+- **Order that makes sense** — keys group by status priority: `WAITING`, `UNREAD`, and unread
+  `FAILED` sessions come first, then `RUNNING`, then the rest, each group in your chosen order.
 - **Press to open** — a press focuses the session in the OpenChamber app, or just refreshes the key.
 
 | Status       | Meaning                                                        |
@@ -63,8 +63,8 @@ Or copy `ai.openchamber.streamdeck.sdPlugin` into:
 
 1. Drag a **Session** key from the **OpenChamber Sessions** category.
 2. In the property inspector choose the source (live slot or pinned session), scope, slot source,
-   ordering, whether sessions needing input come first, whether subagent sessions get their own keys,
-   and what a press does (open in OpenChamber or refresh only).
+   ordering, whether priority groups come first, whether subagent sessions get their own keys, and
+   what a press does (open in OpenChamber or refresh only).
 3. Drag a **Usage** key and choose the provider (blank means `opencode-go`) and window.
 4. Press any key to refresh immediately.
 
