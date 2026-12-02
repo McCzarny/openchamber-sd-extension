@@ -1,0 +1,35 @@
+{
+	"name": "openchamber-sessions-streamdeck",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Stream Deck plugin that shows OpenChamber agent sessions and usage limits.",
+	"license": "MIT",
+	"scripts": {
+		"icons": "node scripts/generate-icons.mjs",
+		"build": "npm run icons && node scripts/build.mjs",
+		"watch": "node scripts/build.mjs --watch",
+		"typecheck": "tsc --noEmit",
+		"test": "node --import tsx --test tests/*.test.ts",
+		"smoke": "tsx scripts/smoke.ts",
+		"smoke:runtime": "node scripts/runtime-smoke.mjs",
+		"validate": "streamdeck validate ai.openchamber.streamdeck.sdPlugin",
+		"pack": "npm run build && streamdeck pack ai.openchamber.streamdeck.sdPlugin --output dist --force"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"dependencies": {
+		"@elgato/streamdeck": "^3.0.2",
+		"@opencode/client": "^2.4.2"
+	},
+	"devDependencies": {
+		"@elgato/cli": "^1.10.5",
+		"@tsconfig/node20": "^20.1.11",
+		"@types/node": "^26.6.11",
+		"esbuild": "^0.28.2",
+		"tsx": "^4.23.15",
+		"typescript": "^7.0.2",
+		"ws": "^8.23.0"
+	}
+}

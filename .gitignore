@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-smoke/
+logs/
+
+# Generated at build time
+ai.openchamber.streamdeck.sdPlugin/bin/
+ai.openchamber.streamdeck.sdPlugin/logs/
+
+*.log
+.DS_Store

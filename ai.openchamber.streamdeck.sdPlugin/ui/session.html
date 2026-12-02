@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<title>OpenChamber Session</title>
+		<meta charset="utf-8" />
+		<script src="sdpi-components.js"></script>
+		<style>
+			.status {
+				margin: 0;
+				font-size: 11px;
+				line-height: 1.5;
+				opacity: 0.9;
+			}
+			.status[data-state="error"] {
+				color: #ff6b6b;
+			}
+			.status[data-state="ready"] {
+				color: #6bcf7f;
+			}
+			.note {
+				margin: 0;
+				color: #969696;
+				font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+				font-size: 11px;
+				line-height: 1.5;
+			}
+			.hidden {
+				display: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<sdpi-item label="Source">
+			<sdpi-select id="mode" setting="mode" default="auto">
+				<option value="auto">Live slot</option>
+				<option value="pinned">Pinned session</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<div id="auto-fields">
+			<sdpi-item label="Scope">
+				<sdpi-select setting="scope" default="all">
+					<option value="all">All sessions</option>
+					<option value="active">Running / waiting only</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item label="Slot source">
+				<sdpi-select id="slotMode" setting="slotMode" default="position">
+					<option value="position">By key position</option>
+					<option value="number">Manual number</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item label="Order">
+				<sdpi-select id="order" setting="order" default="last-user-message">
+					<option value="last-user-message">Last user message</option>
+					<option value="stable">Stable (creation order)</option>
+					<option value="activity">Recent activity</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item>
+				<p class="note">
+					Last user message puts the session you wrote to most recently first; a session with no
+					user message yet falls back to its creation time. Stable keeps every session in place
+					and puts the newest session first, so running sessions do not jump between keys. Recent
+					activity moves the most recently updated session to the top.
+				</p>
+			</sdpi-item>
+
+			<sdpi-item>
+				<sdpi-checkbox
+					id="prioritizeWaiting"
+					setting="prioritizeWaiting"
+					default="true"
+					label="Needs input first"
+				></sdpi-checkbox>
+			</sdpi-item>
+
+			<sdpi-item>
+				<p class="note">
+					On by default: sessions waiting on a permission, form, or answer move to the front, and
+					return to their normal slot once answered. Each group keeps the chosen order. A parent
+					whose hidden subagent is waiting is moved up too; its key still shows RUNNING.
+				</p>
+			</sdpi-item>
+
+			<div id="manual-slot" class="hidden">
+				<sdpi-item label="Slot">
+					<sdpi-textfield id="slot" setting="slot" type="number" placeholder="1"></sdpi-textfield>
+				</sdpi-item>
+				<sdpi-item>
+					<p class="note">1 is the first session, 2 the next, and so on.</p>
+				</sdpi-item>
+			</div>
+
+			<div id="position-hint">
+				<sdpi-item>
+					<p class="note">Keys follow their place on the deck — the top-left is session 1, and each key to the right takes the next one.</p>
+				</sdpi-item>
+			</div>
+		</div>
+
+		<div id="pinned-fields" class="hidden">
+			<sdpi-item label="Session">
+				<select id="session" style="width: 100%"></select>
+			</sdpi-item>
+		</div>
+
+		<sdpi-item>
+			<sdpi-checkbox id="showSubagents" setting="showSubagents" label="Show subagent sessions"></sdpi-checkbox>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">Off by default: a subagent is counted on its parent key instead of taking its own slot or showing unread.</p>
+		</sdpi-item>
+
+		<sdpi-item label="On press">
+			<sdpi-select id="pressAction" setting="pressAction" default="open">
+				<option value="open">Open in OpenChamber</option>
+				<option value="refresh">Refresh only</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note" id="press-hint">Opening focuses the session in the desktop app and marks it viewed.</p>
+		</sdpi-item>
+
+		<sdpi-item label="Base URL">
+			<sdpi-textfield id="baseUrl" placeholder="Auto-detect"></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">
+				Leave blank to read the local port from OpenChamber's settings. Set a URL only for an
+				unauthenticated loopback instance; UI passwords and tunnels are not supported.
+			</p>
+		</sdpi-item>
+
+		<sdpi-item>
+			<div id="status" class="status" data-state="connecting">Connecting to OpenChamber…</div>
+		</sdpi-item>
+
+		<script src="session.js"></script>
+	</body>
+</html>

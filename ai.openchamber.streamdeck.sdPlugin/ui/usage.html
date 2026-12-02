@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<title>OpenChamber Usage</title>
+		<meta charset="utf-8" />
+		<script src="sdpi-components.js"></script>
+		<style>
+			.status {
+				margin: 0;
+				font-size: 11px;
+				line-height: 1.5;
+				opacity: 0.9;
+			}
+			.status[data-state="error"] {
+				color: #ff6b6b;
+			}
+			.status[data-state="ready"] {
+				color: #6bcf7f;
+			}
+			.note {
+				margin: 0;
+				color: #969696;
+				font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+				font-size: 11px;
+				line-height: 1.5;
+			}
+		</style>
+	</head>
+
+	<body>
+		<sdpi-item label="Provider">
+			<sdpi-textfield id="provider" setting="provider" placeholder="opencode-go"></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">Leave blank for <b>opencode-go</b>. Detected: <span id="providers">—</span></p>
+		</sdpi-item>
+
+		<sdpi-item label="Window">
+			<sdpi-select id="window" setting="window" default="rolling">
+				<option value="rolling">Rolling 5 hours</option>
+				<option value="weekly">This week</option>
+				<option value="monthly">This month</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">Shows the percentage of the provider quota used in the selected window, plus what is left and when it resets. Providers that expose other window names (for example Copilot's premium interactions) show “No data”.</p>
+		</sdpi-item>
+
+		<sdpi-item label="Base URL">
+			<sdpi-textfield id="baseUrl" placeholder="Auto-detect"></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">
+				Leave blank to read the local port from OpenChamber's settings. Set a URL only for an
+				unauthenticated loopback instance; UI passwords and tunnels are not supported.
+			</p>
+		</sdpi-item>
+
+		<sdpi-item>
+			<div id="status" class="status" data-state="connecting">Loading usage…</div>
+		</sdpi-item>
+
+		<sdpi-item>
+			<p class="note">Press the key to refresh. The local quota API is internal to OpenChamber and may change between versions.</p>
+		</sdpi-item>
+
+		<script src="usage.js"></script>
+	</body>
+</html>

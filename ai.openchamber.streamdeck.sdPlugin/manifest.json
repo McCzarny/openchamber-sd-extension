@@ -1,0 +1,71 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "OpenChamber Sessions",
+	"Version": "1.0.0.0",
+	"Author": "OpenChamber",
+	"Description": "Shows your OpenChamber agent sessions and their status on your Stream Deck. Keys line up with your sessions automatically, pressing a key opens the session in OpenChamber, and a usage key shows your provider quota.",
+	"Category": "OpenChamber Sessions",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"Icon": "imgs/plugin/icon",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "20"
+	},
+	"UUID": "ai.openchamber.streamdeck",
+	"Actions": [
+		{
+			"Name": "Session",
+			"UUID": "ai.openchamber.streamdeck.session",
+			"Icon": "imgs/actions/session/action",
+			"Tooltip": "Shows an OpenChamber session and its status. Press to open it in OpenChamber or refresh.",
+			"PropertyInspectorPath": "ui/session.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"SupportedInMultiActions": false,
+			"DisableAutomaticStates": true,
+			"States": [
+				{
+					"Image": "imgs/actions/session/key",
+					"ShowTitle": false,
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Usage",
+			"UUID": "ai.openchamber.streamdeck.usage",
+			"Icon": "imgs/actions/usage/action",
+			"Tooltip": "Shows how much of an OpenChamber provider quota is used. Press to refresh.",
+			"PropertyInspectorPath": "ui/usage.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"SupportedInMultiActions": false,
+			"DisableAutomaticStates": true,
+			"States": [
+				{
+					"Image": "imgs/actions/usage/key",
+					"ShowTitle": false,
+					"TitleAlignment": "middle"
+				}
+			]
+		}
+	]
+}
